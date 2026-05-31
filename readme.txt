@@ -2,7 +2,7 @@
 Contributors: mxwlsoft
 Tags: admin, posts, background, color, highlight
 Requires at least: 6.9
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 8.3
 Stable tag: 1.0.0
 License: GPLv2 or later
@@ -29,6 +29,10 @@ Do you find it hard to quickly locate specific content in a long list of posts o
 *   Mark important, pending, or featured posts.
 *   Visually group content by category, author, or status (e.g., green = published, yellow = needs update, red = needs review).
 *   Quickly spot specific entries in personal blogs or business websites.
+
+**More Information:**
+
+For more details and an extended view of the plugin, visit the official [Mxwlsoft Post Row Colors Product Page](https://www.mxwlsoft.com/products/wordpress-plugins/mxwlsoft-post-row-colors).
 
 == Installation ==
 
@@ -62,6 +66,9 @@ By default, **Posts** and **Pages** are supported.
 No. This plugin works only in the WordPress admin area. It does not change anything on the public side of your site.
 
 == Changelog ==
+
+= 1.0.1 =
+* Improve Documentation.
 
 = 1.0.0 =
 * Initial release.

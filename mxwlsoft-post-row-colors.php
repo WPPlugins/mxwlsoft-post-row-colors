@@ -1,8 +1,9 @@
 <?php
 /**
  * Plugin Name: Mxwlsoft Post Row Colors – Background Highlighter for Admin
+ * Plugin URI: https://www.mxwlsoft.com/products/wordpress-plugins/mxwlsoft-post-row-colors
  * Description: Add custom background colors to post rows in the WordPress admin, with support for quick and bulk editing.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      mxwlsoft
  * Author URI:  https://www.mxwlsoft.com
  * License:     GPLv2 or later
@@ -149,7 +150,7 @@ class MxwlsoftPostRowColors
             'mprc-admin-style',
             plugin_dir_url(__FILE__) . 'assets/css/admin.css',
             [],
-            '1.0.0'
+            '1.0.1'
         );
 
         // 自定义脚本（列表页和编辑页均加载合并后的 JS 文件）
@@ -158,7 +159,7 @@ class MxwlsoftPostRowColors
                 'mprc-admin-script',
                 plugin_dir_url(__FILE__) . 'assets/js/admin.js',
                 ['jquery', 'wp-color-picker'],
-                '1.0.0',
+                '1.0.1',
                 true
             );
             wp_localize_script('mprc-admin-script', 'mprcSettings', [

@@ -1,0 +1,13 @@
+/**
+ * Mxwlsoft Post Row Colors – Admin Styles
+ */
+
+.mprc-color-preview {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1px solid #ddd;
+    vertical-align: middle;
+    margin-right: 5px;
+}
