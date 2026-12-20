@@ -2,9 +2,9 @@
 Contributors: mxwlsoft
 Tags: admin, posts, background, color, highlight
 Requires at least: 6.9
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ For more details and an extended view of the plugin, visit the official [Mxwlsof
 
 1. From your WordPress admin, go to **Plugins > Add New**, search for “Mxwlsoft Post Row Colors”, or upload the plugin folder.
 2. Activate the plugin.
-3. Go to **Posts** or **Pages**. You will see a new “Background Color” column in the list table.
+3. Go to **Posts**, **Pages**, or a custom post type with an admin interface. You will see a new “Background Color” column in the list table.
 4. Click **Quick Edit** on any post, or edit the post directly, to choose a color.
 
 == Frequently Asked Questions ==
@@ -59,13 +59,17 @@ In the color picker, clear the color value (delete all characters) and save. The
 
 = Which post types are supported? =
 
-By default, **Posts** and **Pages** are supported.
+By default, **Posts**, **Pages**, and custom post types registered with `show_ui` enabled are supported. Developers can change the list with the `mprc_supported_post_types` filter.
 
 = Will the colors affect my website’s front end? =
 
 No. This plugin works only in the WordPress admin area. It does not change anything on the public side of your site.
 
 == Changelog ==
+
+= 1.0.2 =
+* Add background color controls to the editor, Quick Edit, and Bulk Edit for custom post types with an admin interface.
+* Show color previews and highlight rows in custom post type lists.
 
 = 1.0.1 =
 * Improve Documentation.

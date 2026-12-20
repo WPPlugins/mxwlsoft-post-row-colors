@@ -3,7 +3,7 @@
  * Plugin Name: Mxwlsoft Post Row Colors – Background Highlighter for Admin
  * Plugin URI: https://www.mxwlsoft.com/products/wordpress-plugins/mxwlsoft-post-row-colors
  * Description: Add custom background colors to post rows in the WordPress admin, with support for quick and bulk editing.
- * Version:     1.0.1
+ * Version:     1.0.2
  * Author:      mxwlsoft
  * Author URI:  https://www.mxwlsoft.com
  * License:     GPLv2 or later
@@ -57,16 +57,13 @@ class MxwlsoftPostRowColors
             '#ffffff', // 白色
         ]);
 
-        // 设置默认支持的文章类型（可通过过滤器修改）
-        $this->supported_post_types = apply_filters('mprc_supported_post_types', ['post', 'page']);
-
         // 挂钩
         add_action('admin_enqueue_scripts', [$this, 'enqueue_scripts']);
         add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
         add_action('save_post', [$this, 'save_meta_box'], 10, 2);
 
-        // 为每个支持的文章类型添加列
-        add_action('init', [$this, 'add_columns_for_supported_types']);
+        // 等待插件和主题在 init 上注册文章类型后，再挂载列表列
+        add_action('wp_loaded', [$this, 'add_columns_for_supported_types']);
 
         // 快速编辑
         add_action('quick_edit_custom_box', [$this, 'quick_edit_box'], 10, 2);
@@ -119,10 +116,19 @@ class MxwlsoftPostRowColors
     }
 
     /**
-     * 为每个支持的文章类型动态添加列
+     * 获取支持的文章类型并动态添加列表列
      */
     public function add_columns_for_supported_types()
     {
+        $custom_post_types = get_post_types([
+            '_builtin' => false,
+            'show_ui' => true,
+        ]);
+        $this->supported_post_types = apply_filters(
+            'mprc_supported_post_types',
+            array_merge(['post', 'page'], array_values($custom_post_types))
+        );
+
         foreach ($this->supported_post_types as $post_type) {
             add_filter("manage_{$post_type}_posts_columns", [$this, 'add_column']);
             add_action("manage_{$post_type}_posts_custom_column", [$this, 'render_column'], 10, 2);
@@ -137,7 +143,7 @@ class MxwlsoftPostRowColors
         $screen = get_current_screen();
 
         // 只在支持的文章类型后台加载
-        if (!in_array($screen->post_type, $this->supported_post_types)) {
+        if (!$screen || !in_array($screen->post_type, $this->supported_post_types, true)) {
             return;
         }
 
@@ -150,7 +156,7 @@ class MxwlsoftPostRowColors
             'mprc-admin-style',
             plugin_dir_url(__FILE__) . 'assets/css/admin.css',
             [],
-            '1.0.1'
+            '1.0.2'
         );
 
         // 自定义脚本（列表页和编辑页均加载合并后的 JS 文件）
@@ -159,7 +165,7 @@ class MxwlsoftPostRowColors
                 'mprc-admin-script',
                 plugin_dir_url(__FILE__) . 'assets/js/admin.js',
                 ['jquery', 'wp-color-picker'],
-                '1.0.1',
+                '1.0.2',
                 true
             );
             wp_localize_script('mprc-admin-script', 'mprcSettings', [
@@ -172,18 +178,20 @@ class MxwlsoftPostRowColors
     /**
      * 添加元框到侧边栏
      */
-    public function add_meta_boxes()
+    public function add_meta_boxes($post_type)
     {
-        foreach ($this->supported_post_types as $post_type) {
-            add_meta_box(
-                'mprc-color-meta-box',
-                __('Background color', 'mxwlsoft-post-row-colors'),
-                [$this, 'render_meta_box'],
-                $post_type,
-                'side',
-                'high'
-            );
+        if (!in_array($post_type, $this->supported_post_types, true)) {
+            return;
         }
+
+        add_meta_box(
+            'mprc-color-meta-box',
+            __('Background color', 'mxwlsoft-post-row-colors'),
+            [$this, 'render_meta_box'],
+            $post_type,
+            'side',
+            'high'
+        );
     }
 
     /**
@@ -219,7 +227,7 @@ class MxwlsoftPostRowColors
         }
 
         // 文章类型支持检查
-        if (!in_array($post->post_type, $this->supported_post_types)) {
+        if (!in_array($post->post_type, $this->supported_post_types, true)) {
             return;
         }
 
@@ -291,7 +299,7 @@ class MxwlsoftPostRowColors
      */
     public function quick_edit_box($column_name, $post_type)
     {
-        if ('mprc_color' !== $column_name || !in_array($post_type, $this->supported_post_types)) {
+        if ('mprc_color' !== $column_name || !in_array($post_type, $this->supported_post_types, true)) {
             return;
         }
         ?>
@@ -315,7 +323,7 @@ class MxwlsoftPostRowColors
      */
     public function bulk_edit_box($column_name, $post_type)
     {
-        if ('mprc_color' !== $column_name || !in_array($post_type, $this->supported_post_types)) {
+        if ('mprc_color' !== $column_name || !in_array($post_type, $this->supported_post_types, true)) {
             return;
         }
         ?>
