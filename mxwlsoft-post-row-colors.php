@@ -3,7 +3,7 @@
  * Plugin Name: Mxwlsoft Post Row Colors – Background Highlighter for Admin
  * Plugin URI: https://www.mxwlsoft.com/products/wordpress-plugins/mxwlsoft-post-row-colors
  * Description: Add custom background colors to post rows in the WordPress admin, with support for quick and bulk editing.
- * Version:     1.0.2
+ * Version:     1.0.3
  * Author:      mxwlsoft
  * Author URI:  https://www.mxwlsoft.com
  * License:     GPLv2 or later
@@ -64,6 +64,9 @@ class MxwlsoftPostRowColors
 
         // 等待插件和主题在 init 上注册文章类型后，再挂载列表列
         add_action('wp_loaded', [$this, 'add_columns_for_supported_types']);
+
+        add_action('restrict_manage_posts', [$this, 'render_color_filter'], 10, 2);
+        add_action('pre_get_posts', [$this, 'filter_posts_by_color']);
 
         // 快速编辑
         add_action('quick_edit_custom_box', [$this, 'quick_edit_box'], 10, 2);
@@ -135,6 +138,86 @@ class MxwlsoftPostRowColors
         }
     }
 
+    private function get_filter_color()
+    {
+        $color = $_GET['mprc_filter_color'] ?? '';
+
+        return is_string($color) ? (sanitize_hex_color(wp_unslash($color)) ?? '') : '';
+    }
+
+    /**
+     * 在列表顶部显示背景颜色筛选。
+     */
+    public function render_color_filter($post_type, $which)
+    {
+        if ('top' !== $which || !in_array($post_type, $this->supported_post_types, true)) {
+            return;
+        }
+        ?>
+        <span class="mprc-color-filter">
+            <label for="mprc-filter-color" class="screen-reader-text">
+                <?php esc_html_e('Filter by background color', 'mxwlsoft-post-row-colors'); ?>
+            </label>
+            <input type="text" name="mprc_filter_color" id="mprc-filter-color"
+                   value="<?php echo esc_attr($this->get_filter_color()); ?>"
+                   placeholder="<?php esc_attr_e('Background color', 'mxwlsoft-post-row-colors'); ?>"/>
+        </span>
+        <?php
+    }
+
+    /**
+     * 按背景颜色过滤后台列表的主查询。
+     */
+    public function filter_posts_by_color($query)
+    {
+        if (!is_admin() || 'edit.php' !== ($GLOBALS['pagenow'] ?? '') || !$query->is_main_query()
+            || !in_array($query->get('post_type'), $this->supported_post_types, true)) {
+            return;
+        }
+
+        $color = strtolower($this->get_filter_color());
+        if ('' === $color) {
+            return;
+        }
+
+        // 历史数据可含三位 HEX 简写或大写字母，按等价的 RGB 值匹配。
+        $hex = substr($color, 1);
+        if (3 === strlen($hex)) {
+            $hex .= '|' . $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        } elseif ($hex[0] === $hex[1] && $hex[2] === $hex[3] && $hex[4] === $hex[5]) {
+            $hex .= '|' . $hex[0] . $hex[2] . $hex[4];
+        }
+        $hex = preg_replace_callback('/[a-f]/', static function ($match) {
+            return '[' . $match[0] . strtoupper($match[0]) . ']';
+        }, $hex);
+
+        $color_clause = [
+            'key' => self::META_KEY,
+            'value' => '"background_color"[[:space:]]*:[[:space:]]*"#(' . $hex . ')"',
+            'compare' => 'REGEXP',
+        ];
+        $existing_meta_query = $query->get('meta_query');
+        $meta_query = empty($existing_meta_query)
+            ? [$color_clause]
+            : ['relation' => 'AND', $existing_meta_query, $color_clause];
+        $query->set('meta_query', $meta_query);
+
+        if ('menu_order title' === ($query->query['orderby'] ?? '') && is_post_type_hierarchical($query->get('post_type'))) {
+            // 列表按默认层级显示时会补充父页面。筛选后保留相同排序，改为按匹配结果分页。
+            $orderby = ['menu_order' => $query->get('order'), 'title' => $query->get('order')];
+            $query->query['orderby'] = $orderby;
+            $query->set('orderby', $orderby);
+            $post_type = $query->get('post_type');
+            $per_page_option = "edit_{$post_type}_per_page";
+            $per_page = (int) get_user_option($per_page_option);
+            $per_page = apply_filters($per_page_option, $per_page > 0 ? $per_page : 20);
+            $per_page = apply_filters('edit_posts_per_page', $per_page, $post_type);
+            $query->set('posts_per_page', $per_page);
+            $query->set('posts_per_archive_page', $per_page);
+            $query->set('fields', 'all');
+        }
+    }
+
     /**
      * 加载后台脚本和样式
      */
@@ -156,7 +239,7 @@ class MxwlsoftPostRowColors
             'mprc-admin-style',
             plugin_dir_url(__FILE__) . 'assets/css/admin.css',
             [],
-            '1.0.2'
+            '1.0.3'
         );
 
         // 自定义脚本（列表页和编辑页均加载合并后的 JS 文件）
@@ -165,12 +248,13 @@ class MxwlsoftPostRowColors
                 'mprc-admin-script',
                 plugin_dir_url(__FILE__) . 'assets/js/admin.js',
                 ['jquery', 'wp-color-picker'],
-                '1.0.2',
+                '1.0.3',
                 true
             );
             wp_localize_script('mprc-admin-script', 'mprcSettings', [
                 'palettes' => $this->palettes,
                 'metaKey' => self::META_KEY,
+                'filterLabel' => __('Background color', 'mxwlsoft-post-row-colors'),
             ]);
         }
     }
@@ -204,8 +288,7 @@ class MxwlsoftPostRowColors
         ?>
         <div class="mprc-color-container">
             <input type="text" name="mprc_color" id="mprc-meta-color" class="mprc-color-field"
-                   value="<?php echo esc_attr($color); ?>" data-default-color=""
-                   data-palettes="<?php echo esc_attr(json_encode($this->palettes)); ?>"/>
+                   value="<?php echo esc_attr($color); ?>"/>
             <p class="description"><?php esc_html_e('Select or enter a color code (leave blank to clear).', 'mxwlsoft-post-row-colors'); ?></p>
         </div>
         <?php
@@ -310,7 +393,7 @@ class MxwlsoftPostRowColors
                     <span class="input-text-wrap">
                         <input type="text" name="mprc_quick_color"
                                id="mprc-quick-color-field-<?php echo esc_attr(uniqid()); ?>" class="mprc-color-field"
-                               value="" data-palettes="<?php echo esc_attr(json_encode($this->palettes)); ?>"/>
+                               value=""/>
                     </span>
                 </label>
             </div>
@@ -332,8 +415,7 @@ class MxwlsoftPostRowColors
                 <label class="inline-edit-mprc-color">
                     <span class="title"><?php esc_html_e('Background color', 'mxwlsoft-post-row-colors'); ?></span>
                     <span class="input-text-wrap">
-                        <input type="text" name="mprc_bulk_color" id="mprc-bulk-color" class="mprc-color-field" value=""
-                               data-palettes="<?php echo esc_attr(json_encode($this->palettes)); ?>"/>
+                        <input type="text" name="mprc_bulk_color" id="mprc-bulk-color" class="mprc-color-field" value=""/>
                     </span>
                 </label>
             </div>

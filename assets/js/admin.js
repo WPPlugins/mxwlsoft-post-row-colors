@@ -3,31 +3,20 @@
  */
 
 jQuery(document).ready(function($) {
-    /**
-     * 元框颜色选择器初始化（编辑页面）
-     */
-    if ($('#mprc-meta-color').length) {
-        $('#mprc-meta-color').wpColorPicker({
-            palettes: mprcSettings.palettes
-        });
+    function initColorPicker($field) {
+        if ($field.length && !$field.hasClass('wp-color-picker')) {
+            $field.wpColorPicker({
+                palettes: mprcSettings.palettes
+            });
+        }
     }
 
-    /**
-     * 批量编辑颜色选择器初始化
-     */
-    if ($('#mprc-bulk-color').length) {
-        var bulkPalettes = $('#mprc-bulk-color').data('palettes');
-        if (bulkPalettes) {
-            try {
-                bulkPalettes = JSON.parse(bulkPalettes);
-            } catch (e) {
-                bulkPalettes = [];
-            }
-        }
-        $('#mprc-bulk-color').wpColorPicker({
-            palettes: bulkPalettes
-        });
-    }
+    initColorPicker($('#mprc-meta-color'));
+    initColorPicker($('#mprc-bulk-color'));
+
+    var $filterColor = $('#mprc-filter-color');
+    initColorPicker($filterColor);
+    $filterColor.closest('.wp-picker-container').find('.wp-color-result-text').text(mprcSettings.filterLabel);
 
     /**
      * ========== 列表页行背景色及快速编辑功能 ==========
@@ -66,26 +55,6 @@ jQuery(document).ready(function($) {
         // 页面加载时应用一次背景色
         applyAllRowColors();
 
-        // 初始化快速编辑行中的颜色选择器
-        function initQuickEditColorPicker(row) {
-            var colorField = row.find('.mprc-color-field');
-            if (colorField.length && !colorField.hasClass('wp-color-picker')) {
-                // 从 data-palettes 属性获取调色板
-                var palettes = colorField.data('palettes');
-                if (palettes) {
-                    try {
-                        palettes = JSON.parse(palettes);
-                    } catch (e) {
-                        palettes = [];
-                    }
-                }
-                // 初始化颜色选择器
-                colorField.wpColorPicker({
-                    palettes: palettes
-                });
-            }
-        }
-
         // 监听快速编辑按钮点击
         $('#the-list').on('click', 'button.editinline', function() {
             var $row = $(this).closest('tr');
@@ -104,7 +73,7 @@ jQuery(document).ready(function($) {
                     var colorField = quickEditRow.find('.mprc-color-field');
                     if (colorField.length) {
                         // 初始化颜色选择器（如果尚未初始化）
-                        initQuickEditColorPicker(quickEditRow);
+                        initColorPicker(colorField);
                         // 设置颜色值并触发 change 事件
                         colorField.val(color).trigger('change');
                     }

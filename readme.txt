@@ -4,7 +4,7 @@ Tags: admin, posts, background, color, highlight
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,7 @@ Do you find it hard to quickly locate specific content in a long list of posts o
     *   In the post editor, use the “Background Color” panel in the sidebar.
     *   In the list table, use **Quick Edit** to change the color inline.
     *   Use **Bulk Edit** to apply the same color to multiple posts at once.
+    *   Choose a **Background color** above the list and click **Filter** to show matching rows. Clear the color and click **Filter** again to remove the color filter.
 *   **No configuration** – Activate and it works immediately. No settings page needed.
 
 **Use cases:**
@@ -66,6 +67,9 @@ By default, **Posts**, **Pages**, and custom post types registered with `show_ui
 No. This plugin works only in the WordPress admin area. It does not change anything on the public side of your site.
 
 == Changelog ==
+
+= 1.0.3 =
+* Add background color filtering to the Posts, Pages, and supported custom post type lists.
 
 = 1.0.2 =
 * Add background color controls to the editor, Quick Edit, and Bulk Edit for custom post types with an admin interface.

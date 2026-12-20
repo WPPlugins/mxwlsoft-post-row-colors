@@ -11,3 +11,29 @@
     vertical-align: middle;
     margin-right: 5px;
 }
+
+.mprc-color-filter {
+    display: inline-block;
+    position: relative;
+    vertical-align: top;
+    margin-inline-end: 6px;
+}
+
+.mprc-color-filter .wp-color-result.button {
+    margin-bottom: 0;
+}
+
+.mprc-color-filter .wp-picker-holder {
+    position: absolute;
+    z-index: 10;
+}
+
+@media screen and (max-width: 782px) {
+    .tablenav.top .actions:has(.mprc-color-filter) {
+        display: block;
+    }
+
+    .mprc-color-filter .wp-color-result.button {
+        padding-inline-start: 30px;
+    }
+}
